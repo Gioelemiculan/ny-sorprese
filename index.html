@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="New York ✨">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>New York ✨</title>
+<style>
+:root{
+  --bg:#0b1230;--bg2:#121b45;--card:#17214f;--line:#2a3670;--ink:#f6f1e4;--muted:#aab1d6;
+  --gold:#f5c95c;--gold2:#ffe39a;--rose:#ff8fa8;--ok:#8fd6a8;
+  --hand:"Bradley Hand","Noteworthy","Segoe Print","Comic Sans MS",cursive;
+  --serif:"Didot","Bodoni 72","Playfair Display",Georgia,serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#sky{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px}
+
+/* Lock */
+#lock{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}
+#lock h1{font:400 44px/1 var(--serif);font-style:italic;margin:0 0 6px}
+#lock .sub{color:var(--muted);margin:0 0 28px}
+#lock form{display:grid;gap:12px;width:min(320px,86vw);margin:0 auto}
+#lock input{font:18px var(--body);padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(18,27,69,.85);color:var(--ink);text-align:center}
+#lock .err{color:var(--rose);min-height:22px;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:14px;background:var(--gold);color:#2a1d00;font-weight:700}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.btn:disabled{opacity:.5}
+.link{color:var(--muted);text-decoration:underline;font-size:14px;padding:8px}
+
+/* Home */
+header.top{padding:28px 0 10px;text-align:center}
+header.top .eye{letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--gold2)}
+header.top h1{margin:6px 0 4px;font:400 40px/1.05 var(--serif);font-style:italic}
+header.top p{margin:0;color:var(--muted);font-size:15px}
+.tabs{display:flex;gap:8px;justify-content:center;margin:18px 0 6px}
+.tabs button{padding:8px 16px;border-radius:99px;border:1px solid var(--line);color:var(--muted);font-weight:600;font-size:14px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:12px;margin-top:14px}
+.st{position:relative;display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:14px;border-radius:18px;background:rgba(23,33,79,.88);border:1px solid var(--line)}
+.st .ic{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:var(--bg2);overflow:hidden}
+.st .ic img{width:100%;height:100%;object-fit:cover}
+.st .d{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2)}
+.st h3{margin:2px 0 2px;font:600 17px/1.25 var(--body)}
+.st .s{color:var(--muted);font-size:14px}
+.st.locked{opacity:.55}
+.st.today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 8px 30px rgba(245,201,92,.18)}
+.st .act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.st .msg{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.st .msg.warn{color:var(--rose)}
+.album{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.album figure{margin:0;background:#fff;padding:8px 8px 10px;border-radius:4px;transform:rotate(var(--r));box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.album img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.album figcaption{color:#333;font:15px/1.2 var(--hand);text-align:center;margin-top:6px}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+.testbar{position:sticky;top:0;z-index:5;background:#5a1f2b;color:#ffd7de;font-size:13px;padding:8px 12px;text-align:center}
+.testbar button{text-decoration:underline;margin-left:8px}
+
+/* Reveal */
+#reveal{position:fixed;inset:0;z-index:50;background:rgba(5,8,25,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px;overflow:auto}
+.pol{width:min(360px,90vw);background:#fffdf7;color:#222;padding:14px 14px 20px;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.5);transform:rotate(-1.5deg);animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+.pol img{width:100%;max-height:58vh;object-fit:cover;display:block;border-radius:2px}
+.pol .txt{font:23px/1.3 var(--hand);margin:14px 4px 0;text-align:center}
+.pol.noimg{padding:34px 22px}
+.pol.noimg .txt{font-size:28px;margin:0}
+.rv-act{display:flex;gap:10px;justify-content:center;margin-top:22px}
+@keyframes pop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(-1.5deg);opacity:1}}
+.heart{position:fixed;bottom:-40px;font-size:26px;pointer-events:none;z-index:60;animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-115vh) rotate(var(--rot));opacity:0}}
+
+/* Scanner */
+#scan{position:fixed;inset:0;z-index:40;background:#000}
+#scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#scan .frame{position:absolute;left:8%;right:8%;top:22%;bottom:30%;border:3px solid rgba(255,227,154,.9);border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)}
+#scan .tip{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 24px);text-align:center;padding:0 24px;font-weight:600;text-shadow:0 1px 6px #000}
+#scan .bot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 24px);display:grid;gap:8px;justify-items:center}
+#scan .st2{color:var(--gold2);font-size:14px;text-shadow:0 1px 6px #000}
+
+/* Photo step */
+#shoot{position:fixed;inset:0;z-index:45;background:rgba(5,8,25,.95);display:grid;place-items:center;text-align:center;padding:24px}
+#shoot h2{font:400 32px/1.1 var(--serif);font-style:italic;margin:0 0 10px}
+#shoot p{color:var(--muted);margin:0 0 24px}
+#shoot .col{display:grid;gap:12px;width:min(320px,86vw)}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<section id="lock">
+  <div>
+    <h1>New York ✨</h1>
+    <p class="sub">Un piccolo regalo per il tuo viaggio.<br>Scrivi il codice segreto.</p>
+    <form id="lockf">
+      <input id="code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Codice segreto" aria-label="Codice segreto">
+      <button class="btn" id="go">Apri</button>
+      <div class="err" id="lockerr" role="alert"></div>
+    </form>
+  </div>
+</section>
+
+<section id="home" hidden>
+  <div id="testbar" class="testbar" hidden>Modalità prova: date e posizioni ignorate <button id="treset">azzera</button></div>
+  <div class="wrap">
+    <header class="top">
+      <div class="eye" id="when"></div>
+      <h1>Le tue sorprese</h1>
+      <p>Ogni giorno, nel posto giusto, si apre qualcosa.</p>
+    </header>
+    <div class="tabs">
+      <button data-t="list" aria-pressed="true">Sorprese</button>
+      <button data-t="album" aria-pressed="false">Il tuo album</button>
+    </div>
+    <div id="list" class="list"></div>
+    <div id="album" hidden></div>
+  </div>
+</section>
+
+<section id="scan" hidden>
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="frame"></div>
+  <div class="tip" id="scantip">Inquadra tutta la Notte stellata</div>
+  <div class="bot">
+    <div class="st2" id="scanst">Preparo la fotocamera…</div>
+    <button class="link" id="scanfb" hidden>Non la riconosce? Usa la posizione</button>
+    <button class="btn ghost" id="scanx">Chiudi</button>
+  </div>
+</section>
+
+<section id="shoot" hidden>
+  <div>
+    <h2>Ci sei! 📸</h2>
+    <p>Scatta una foto di questo momento: finirà nel tuo album.<br>Poi si apre la sorpresa.</p>
+    <div class="col">
+      <label class="btn" for="camin">Scatta la foto</label>
+      <input type="file" id="camin" accept="image/*" capture="environment" hidden>
+      <button class="link" id="skipshot">Apri senza foto</button>
+    </div>
+  </div>
+</section>
+
+<section id="reveal" hidden></section>
+
+<script>
+(function(){
+"use strict";
+var TEST=/[?&]prova\b/.test(location.search);
+var END=Date.parse("2027-01-06T05:00:00Z");
+var DATA=null,cur=null;
+function $(id){return document.getElementById(id)}
+function now(){return Date.now()}
+function dayStart(d){return Date.parse(d+"T05:00:00Z")} /* mezzanotte a New York */
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ---------- Cielo stellato ---------- */
+(function(){
+  var c=$("sky"),x=c.getContext("2d"),S=[],w,h,dpr=Math.min(2,window.devicePixelRatio||1);
+  function rs(){w=c.width=innerWidth*dpr;h=c.height=innerHeight*dpr;c.style.width=innerWidth+"px";c.style.height=innerHeight+"px";
+    S=[];for(var i=0;i<110;i++)S.push([Math.random()*w,Math.random()*h,(Math.random()*1.3+.3)*dpr,Math.random()*6.28,Math.random()*.02+.005])}
+  rs();addEventListener("resize",rs);
+  var g;function draw(){g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#070b22");g.addColorStop(1,"#14205a");x.fillStyle=g;x.fillRect(0,0,w,h);
+    for(var i=0;i<S.length;i++){var s=S[i];s[3]+=s[4];x.globalAlpha=.35+.65*Math.abs(Math.sin(s[3]));x.fillStyle="#fff6d8";x.beginPath();x.arc(s[0],s[1],s[2],0,6.28);x.fill()}
+    x.globalAlpha=1;if(!matchMedia("(prefers-reduced-motion:reduce)").matches)requestAnimationFrame(draw)}
+  draw();
+})();
+
+/* ---------- Cifratura ---------- */
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[^a-z]/g,"")}
+function fail(w){var e=new Error(w);e.why=w;return e}
+async function decrypt(code){
+  if(location.protocol==="file:")throw fail("Aprila dal link online, non dal file: così non può funzionare.");
+  if(!window.crypto||!crypto.subtle)throw fail("Aprila dal link https, non funziona da qui.");
+  var r;try{r=await fetch("data.bin",{cache:"no-cache"})}catch(e){r=null}
+  if(!r||!r.ok){var c=await caches.match("data.bin").catch(function(){return null});if(!c)throw fail("Non riesco a scaricare le sorprese: controlla la connessione e riprova.");r=c}
+  var buf=new Uint8Array(await r.arrayBuffer());
+  var it=(buf[1]<<24)|(buf[2]<<16)|(buf[3]<<8)|buf[4],salt=buf.slice(5,21),iv=buf.slice(21,33),ct=buf.slice(33);
+  var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(norm(code)),"PBKDF2",false,["deriveKey"]);
+  var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:it,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:iv},key,ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+/* ---------- Stato ---------- */
+var LS="nyregalo-v1";
+var st={};try{st=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){}
+st.open=st.open||{};st.tried=st.tried||{};
+function save(){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}}
+
+/* Album in IndexedDB */
+var dbp=null;
+function db(){if(!dbp)dbp=new Promise(function(ok,ko){var r=indexedDB.open("nyalbum",1);r.onupgradeneeded=function(){r.result.createObjectStore("p")};r.onsuccess=function(){ok(r.result)};r.onerror=function(){ko(r.error)}});return dbp}
+async function putPhoto(id,blob){try{var d=await db();await new Promise(function(ok){var t=d.transaction("p","readwrite");t.objectStore("p").put({blob:blob,at:now()},id);t.oncomplete=ok;t.onerror=ok})}catch(e){}}
+async function getPhoto(id){try{var d=await db();return await new Promise(function(ok){var r=d.transaction("p").objectStore("p").get(id);r.onsuccess=function(){ok(r.result)};r.onerror=function(){ok(null)}})}catch(e){return null}}
+async function clearPhotos(){try{var d=await db();d.transaction("p","readwrite").objectStore("p").clear()}catch(e){}}
+
+/* ---------- Avvio ---------- */
+async function unlock(code,silent){
+  try{DATA=await decrypt(code);localStorage.setItem(LS+"-k",code);$("lock").hidden=true;$("home").hidden=false;$("testbar").hidden=!TEST;render();return true}
+  catch(e){if(!silent)$("lockerr").textContent=e&&e.why||"Codice sbagliato, riprova 🙂";return false}
+}
+$("lockf").addEventListener("submit",async function(ev){ev.preventDefault();var b=$("go");b.disabled=true;b.textContent="Apro…";await unlock($("code").value);b.disabled=false;b.textContent="Apri"});
+var saved=null;try{saved=localStorage.getItem(LS+"-k")}catch(e){}
+if(saved)unlock(saved,true);
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
+
+/* ---------- Lista ---------- */
+var ICON={gps:"📍",time:"🕛",scan:"🖼️"};
+function avail(s){return TEST||now()>=dayStart(s.day)||now()>=END}
+function timeOk(s){return TEST||!s.after||now()>=Date.parse(s.after)}
+function dayPassed(s){return now()>=dayStart(s.day)+86400000}
+function fmtDate(){var d=new Date();return d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"America/New_York"})}
+
+async function render(){
+  $("when").textContent=now()<dayStart("2026-12-27")?"Si parte il 27 dicembre":fmtDate()+" a New York";
+  var h="";
+  DATA.forEach(function(s,i){
+    var op=!!st.open[s.id],av=avail(s),today=!op&&av&&!dayPassed(s);
+    var cls="st"+(op?"":av?"":" locked")+(today?" today":"");
+    var ic=op&&s.cards[0].p?'<img src="'+s.cards[0].p+'" alt="">':(op?"💌":av?ICON[s.mode]:"🔒");
+    h+='<article class="'+cls+'" data-i="'+i+'"><div class="ic">'+ic+'</div><div><div class="d">'+esc(s.label)+'</div><h3>'+(op?"Aperta ❤️":av?esc(s.hint):"Sorpresa chiusa")+'</h3><div class="s">'+
+      (op?"Tocca per rivederla":av?sub(s):"Si apre il "+esc(s.label.replace(/^\S+ /,"")))+'</div></div>';
+    if(op)h+='<div class="act"><button class="btn ghost" data-a="see">Rivedi</button></div>';
+    else if(av)h+='<div class="act">'+actions(s)+'</div><div class="msg" id="m-'+s.id+'"></div>';
+    h+='</article>';
+  });
+  $("list").innerHTML=h;
+}
+function sub(s){
+  if(s.mode==="time")return timeOk(s)?"È ora!":"Si apre "+s.afterLabel+" (ora di New York)";
+  if(s.mode==="scan")return "Inquadra il quadro con la fotocamera";
+  return (s.after&&!timeOk(s)?"Si apre "+s.afterLabel+", quando sei lì":"Quando sei lì, tocca il pulsante");
+}
+function actions(s){
+  var a="";
+  if(s.mode==="time")a=timeOk(s)?'<button class="btn" data-a="open">Apri 🎆</button>':'<button class="btn" disabled>Non ancora…</button>';
+  else if(s.mode==="scan")a='<button class="btn" data-a="scan">Inquadra 🖼️</button>';
+  else a='<button class="btn" data-a="gps">Sono qui 📍</button>';
+  if(TEST&&s.mode!=="time")a+='<button class="btn ghost" data-a="open">Simula</button>';
+  if(!TEST&&s.mode!=="time"&&(st.tried[s.id]||dayPassed(s))&&timeOk(s))a+='<button class="link" data-a="force">Non funziona? Aprila lo stesso</button>';
+  return a;
+}
+setInterval(function(){if(DATA&&!$("home").hidden&&$("reveal").hidden&&$("scan").hidden&&$("shoot").hidden)render()},30000);
+
+document.addEventListener("click",async function(ev){
+  var t=ev.target,b;
+  if((b=t.closest(".tabs button"))){var v=b.getAttribute("data-t");document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});$("list").hidden=v!=="list";$("album").hidden=v!=="album";if(v==="album")drawAlbum();return}
+  if(t.id==="treset"){st={open:{},tried:{}};save();await clearPhotos();render();return}
+  if(!(b=t.closest("[data-a]")))return;
+  var art=b.closest(".st"),s=DATA[+art.getAttribute("data-i")],a=b.getAttribute("data-a");cur=s;
+  if(a==="see")return reveal(s,false);
+  if(a==="open")return s.mode==="time"?reveal(s,true):askShot(s);
+  if(a==="force")return askShot(s);
+  if(a==="gps")return checkGps(s,b);
+  if(a==="scan")return startScan(s);
+});
+
+/* ---------- GPS ---------- */
+function dist(a,b){var R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x))}
+function msg(s,txt,warn){var m=$("m-"+s.id);if(m){m.textContent=txt;m.className="msg"+(warn?" warn":"")}}
+function checkGps(s,btn,then){
+  if(!timeOk(s)){msg(s,"Ancora un attimo: si apre "+s.afterLabel+" ⏳",true);return}
+  if(!navigator.geolocation){st.tried[s.id]=1;save();msg(s,"Il telefono non mi dà la posizione.",true);render();return}
+  if(btn){btn.disabled=true;btn.textContent="Cerco la posizione…"}
+  navigator.geolocation.getCurrentPosition(function(p){
+    var d=dist([p.coords.latitude,p.coords.longitude],s.pos);
+    if(d<=s.r+Math.min(p.coords.accuracy||0,300)){(then||askShot)(s)}
+    else{st.tried[s.id]=1;save();render().then(function(){msg(s,"Sei a "+(d>1500?(d/1000).toFixed(1)+" km":Math.round(d)+" m")+". Avvicinati ancora un po’! 😉",true)})}
+  },function(e){st.tried[s.id]=1;save();render().then(function(){msg(s,e.code===1?"Serve il permesso per la posizione: Impostazioni › Privacy › Localizzazione › Safari.":"Non trovo il segnale GPS, riprova tra poco.",true)})},
+  {enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+
+/* ---------- Foto ---------- */
+function askShot(s){cur=s;$("shoot").hidden=false}
+$("camin").addEventListener("change",async function(){var f=this.files&&this.files[0];this.value="";$("shoot").hidden=true;if(f)await putPhoto(cur.id,await shrink(f));reveal(cur,true)});
+$("skipshot").addEventListener("click",function(){$("shoot").hidden=true;reveal(cur,true)});
+function shrink(f){return new Promise(function(ok){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){ok(b||f)},"image/jpeg",.85)};im.onerror=function(){ok(f)};im.src=u})}
+
+/* ---------- Sorpresa ---------- */
+function reveal(s,first){
+  if(first){st.open[s.id]=now();save()}
+  var k=0,R=$("reveal");
+  function show(){
+    var c=s.cards[k],last=k===s.cards.length-1;
+    R.innerHTML='<div><div class="pol'+(c.p?"":" noimg")+'">'+(c.p?'<img src="'+c.p+'" alt="Noi due">':"")+'<p class="txt">'+esc(c.t)+'</p></div><div class="rv-act">'+(last?'<button class="btn" id="rvx">Chiudi ❤️</button>':'<button class="btn" id="rvn">Avanti →</button>')+'</div></div>';
+    R.hidden=false;hearts();
+    var n=$("rvn");if(n)n.onclick=function(){k++;show()};
+    var x=$("rvx");if(x)x.onclick=function(){R.hidden=true;R.innerHTML="";render()};
+  }
+  show();
+}
+function hearts(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;var E=["❤️","💕","✨","💖","⭐"];for(var i=0;i<22;i++){(function(i){setTimeout(function(){var e=document.createElement("div");e.className="heart";e.textContent=E[i%E.length];e.style.left=(Math.random()*95)+"vw";e.style.setProperty("--rot",(Math.random()*80-40)+"deg");e.style.animationDuration=(3+Math.random()*2.5)+"s";document.body.appendChild(e);setTimeout(function(){e.remove()},6000)},i*90)})(i)}}
+
+/* ---------- Album ---------- */
+async function drawAlbum(){
+  var h="",n=0;
+  for(var i=0;i<DATA.length;i++){var s=DATA[i];if(!st.open[s.id])continue;var p=await getPhoto(s.id);if(!p)continue;n++;
+    h+='<figure style="--r:'+((n%2?-1:1)*(1+Math.random()*2)).toFixed(1)+'deg"><img src="'+URL.createObjectURL(p.blob)+'" alt=""><figcaption>'+esc(s.label)+'</figcaption></figure>'}
+  $("album").innerHTML=n?'<div class="album">'+h+'</div>':'<p class="empty">Qui finiranno le foto che scatti quando apri le sorprese 📸</p>';
+}
+
+/* ---------- Riconoscimento quadro ---------- */
+var ctrl=null,stream=null,fbT=null;
+async function startScan(s){
+  var S=$("scan"),v=$("vid");S.hidden=false;$("scanfb").hidden=true;$("scanst").textContent="Preparo la fotocamera…";
+  fbT=setTimeout(function(){$("scanfb").hidden=false},25000);
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}}});
+    v.srcObject=stream;await v.play();
+    if(!v.videoWidth)await new Promise(function(ok){v.onloadedmetadata=ok});
+    v.width=v.videoWidth;v.height=v.videoHeight;$("scanst").textContent="Carico il riconoscimento…";
+    var M=await import("./lib/mindar-image.prod.js");
+    var hits=0;
+    ctrl=new M.Controller({inputWidth:v.videoWidth,inputHeight:v.videoHeight,maxTrack:1,onUpdate:function(d){
+      if(d.type==="updateMatrix"){hits=d.worldMatrix?hits+1:0;if(hits>=3)found(s)}}});
+    await ctrl.addImageTargets("lib/starry.mind");
+    await ctrl.dummyRun(v);
+    $("scanst").textContent="Cerco la Notte stellata… tienila tutta dentro la cornice";
+    ctrl.processVideo(v);
+  }catch(e){$("scanst").textContent="Non riesco ad aprire la fotocamera. Controlla il permesso in Impostazioni › Safari › Fotocamera.";$("scanfb").hidden=false}
+}
+function stopScan(){clearTimeout(fbT);try{ctrl&&ctrl.stopProcessVideo()}catch(e){}try{ctrl&&ctrl.dispose()}catch(e){}ctrl=null;if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;$("scan").hidden=true}
+var busy=false;
+async function found(s){
+  if(busy)return;busy=true;
+  var v=$("vid"),c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+  var b=await new Promise(function(ok){c.toBlob(ok,"image/jpeg",.85)});
+  stopScan();if(b)await putPhoto(s.id,b);busy=false;reveal(s,true);
+}
+$("scanx").addEventListener("click",stopScan);
+$("scanfb").addEventListener("click",function(){var s=cur;stopScan();render().then(function(){checkGps(s,null)})});
+})();
+</script>
+</body>
+</html>
