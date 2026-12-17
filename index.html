@@ -105,6 +105,11 @@ header.top p{margin:0;color:var(--muted);font-size:15px}
   <div>
     <h1>New York ✨</h1>
     <p class="sub">Un piccolo regalo per il tuo viaggio.<br>Scrivi il codice segreto.</p>
+    <div id="cd" hidden>
+      <p class="sub" style="margin-bottom:10px">Si apre quando atterri a New York ✈️</p>
+      <div id="cdt" style="font:400 34px/1.1 var(--serif);font-style:italic;font-variant-numeric:tabular-nums"></div>
+      <p class="sub" style="margin-top:14px;font-size:14px">Intanto aggiungila alla schermata Home:<br>Condividi › Aggiungi alla schermata Home</p>
+    </div>
     <form id="lockf">
       <input id="code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Codice segreto" aria-label="Codice segreto">
       <button class="btn" id="go">Apri</button>
@@ -213,8 +218,18 @@ async function unlock(code,silent){
   catch(e){if(!silent)$("lockerr").textContent=e&&e.why||"Codice sbagliato, riprova 🙂";return false}
 }
 $("lockf").addEventListener("submit",async function(ev){ev.preventDefault();var b=$("go");b.disabled=true;b.textContent="Apro…";await unlock($("code").value);b.disabled=false;b.textContent="Apri"});
+var OPEN=Date.parse("2026-12-27T22:30:00Z"); /* 17:30 a New York, il 27 dicembre */
+function tick(){
+  var left=OPEN-now();
+  if(TEST||left<=0){$("cd").hidden=true;$("lockf").hidden=false;$("lock").querySelector(".sub").hidden=false;return true}
+  $("cd").hidden=false;$("lockf").hidden=true;$("lock").querySelector(".sub").hidden=true;
+  var s=Math.floor(left/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;
+  $("cdt").textContent=(d?d+(d===1?" giorno ":" giorni "):"")+h+" h "+String(m).padStart(2,"0")+" min "+String(x).padStart(2,"0")+" s";
+  return false;
+}
+if(!tick()){var cdi=setInterval(function(){if(tick())clearInterval(cdi)},1000)}
 var saved=null;try{saved=localStorage.getItem(LS+"-k")}catch(e){}
-if(saved)unlock(saved,true);
+if(saved&&(TEST||now()>=OPEN))unlock(saved,true);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 
 /* ---------- Lista ---------- */
